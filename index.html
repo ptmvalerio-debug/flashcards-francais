@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flashcards — Unité 10 · Le corps, la santé et les soins</title>
+<style>
+  :root{
+    --blue:#002F87; --red:#D5001C; --ink:#1A1A1A; --grey:#6B6B6B;
+    --ocre:#FDEAD3; --sky:#E8EEF7; --line:#E2E5EC; --bg:#F6F7F9;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    color:var(--ink); background:var(--bg);
+    min-height:100vh; display:flex; flex-direction:column; align-items:center;
+    padding:0 16px 40px;
+  }
+  .wrap{width:100%; max-width:760px}
+
+  header{padding:28px 0 18px; border-bottom:3px solid var(--red); margin-bottom:22px}
+  .kicker{font-size:12px; letter-spacing:.14em; font-weight:700; color:var(--red); text-transform:uppercase}
+  h1{font-size:clamp(24px,5vw,34px); line-height:1.15; color:var(--blue); margin:6px 0 4px; font-weight:800; letter-spacing:-.01em}
+  .sub{font-size:14px; color:var(--grey)}
+  .sub b{color:var(--ink); font-weight:600}
+
+  .panel{background:#fff; border:1px solid var(--line); border-radius:14px; padding:22px}
+  .panel h2{font-size:13px; letter-spacing:.1em; text-transform:uppercase; color:var(--blue); margin:0 0 12px; font-weight:700}
+  .panel h2:not(:first-child){margin-top:26px}
+
+  .chips{display:flex; flex-wrap:wrap; gap:8px}
+  .chip{
+    border:1.5px solid var(--line); background:#fff; color:var(--ink);
+    border-radius:999px; padding:8px 15px; font-size:14px; cursor:pointer;
+    font-family:inherit; transition:.13s; user-select:none;
+  }
+  .chip:hover{border-color:var(--blue)}
+  .chip.on{background:var(--blue); border-color:var(--blue); color:#fff; font-weight:600}
+  .chip .n{opacity:.6; font-size:12px; margin-left:5px}
+
+  .seg{display:inline-flex; border:1.5px solid var(--line); border-radius:10px; overflow:hidden; background:#fff}
+  .seg button{
+    border:0; background:#fff; padding:10px 18px; font-size:14px; cursor:pointer;
+    font-family:inherit; color:var(--grey); transition:.13s;
+  }
+  .seg button.on{background:var(--sky); color:var(--blue); font-weight:700}
+
+  .go{
+    margin-top:28px; width:100%; border:0; border-radius:11px; background:var(--blue); color:#fff;
+    font-size:17px; font-weight:700; padding:16px; cursor:pointer; font-family:inherit; transition:.13s;
+  }
+  .go:hover{background:#00246a}
+  .go:disabled{background:#B9C0CE; cursor:not-allowed}
+
+  /* ---- étude ---- */
+  .bar{display:flex; align-items:center; gap:14px; margin-bottom:14px}
+  .track{flex:1; height:7px; background:#E4E7ED; border-radius:99px; overflow:hidden}
+  .fill{height:100%; width:0; background:var(--blue); border-radius:99px; transition:width .3s}
+  .count{font-size:13px; color:var(--grey); font-variant-numeric:tabular-nums; white-space:nowrap}
+  .quit{border:0; background:none; color:var(--grey); font-size:13px; cursor:pointer; font-family:inherit; text-decoration:underline; padding:0}
+
+  .scene{perspective:1600px; margin-bottom:18px}
+  .card{
+    position:relative; width:100%; min-height:330px;
+    transform-style:preserve-3d; transition:transform .5s cubic-bezier(.3,.8,.3,1); cursor:pointer;
+  }
+  .card.flip{transform:rotateY(180deg)}
+  .face{
+    position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden;
+    background:#fff; border:1px solid var(--line); border-radius:16px;
+    box-shadow:0 2px 14px rgba(0,20,70,.06);
+    padding:32px 28px; display:flex; flex-direction:column; justify-content:center;
+  }
+  .back{transform:rotateY(180deg); justify-content:center}
+  .tag{font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--grey); font-weight:700; margin-bottom:auto}
+  .term{font-size:clamp(24px,5.2vw,34px); font-weight:700; color:var(--blue); line-height:1.25; text-align:center; margin:18px 0}
+  .term .star{color:var(--red); margin-right:.15em}
+  .hint{font-size:13px; color:var(--grey); text-align:center; margin-top:auto}
+
+  .back .tag{margin-bottom:14px; position:absolute; top:32px; left:28px}
+  .trad{font-size:clamp(19px,4vw,25px); font-weight:700; color:var(--ink); line-height:1.3; margin-bottom:4px}
+  .orig{font-size:15px; color:var(--blue); font-weight:600; margin-bottom:20px}
+  .ex{
+    background:var(--ocre); border-radius:11px; padding:16px 18px; font-size:clamp(15px,3.4vw,18px);
+    line-height:1.5; font-style:italic;
+  }
+  .ex .lab{display:block; font-style:normal; font-size:11px; letter-spacing:.12em; text-transform:uppercase;
+    color:#9a6b2f; font-weight:700; margin-bottom:7px}
+
+  .acts{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  .acts button{
+    border-radius:11px; padding:15px 10px; font-size:15px; font-weight:700; cursor:pointer;
+    font-family:inherit; transition:.13s; border:2px solid;
+  }
+  .again{background:#fff; border-color:var(--red); color:var(--red)}
+  .again:hover{background:#FFF1F2}
+  .know{background:var(--blue); border-color:var(--blue); color:#fff}
+  .know:hover{background:#00246a}
+  .reveal{grid-column:1/-1; background:var(--sky); border-color:var(--sky); color:var(--blue)}
+  .reveal:hover{background:#DBE5F4}
+  .keys{text-align:center; font-size:12px; color:var(--grey); margin-top:14px}
+  .keys kbd{background:#fff; border:1px solid var(--line); border-bottom-width:2px; border-radius:5px; padding:1px 6px; font-family:inherit; font-size:11px}
+
+  /* ---- bilan ---- */
+  .score{font-size:56px; font-weight:800; color:var(--blue); line-height:1; text-align:center; margin:6px 0 4px}
+  .scoresub{text-align:center; color:var(--grey); font-size:15px; margin-bottom:24px}
+  .miss{border-top:1px solid var(--line); padding-top:16px; margin-top:4px}
+  .miss h3{font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--red); margin:0 0 10px}
+  .miss ul{margin:0; padding-left:20px; font-size:15px; line-height:1.7}
+  .miss li b{color:var(--blue)}
+  .again-btns{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:24px}
+
+  footer{margin-top:26px; font-size:12px; color:var(--grey); text-align:center; line-height:1.6}
+  .hide{display:none !important}
+  @media(max-width:600px){
+    .face{padding:26px 20px}
+    .back .tag{top:26px; left:20px}
+    .card{min-height:310px}
+    .acts,.again-btns{grid-template-columns:1fr}
+    .keys{display:none}
+    .hint{font-size:12px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="kicker">Français A2.1 · Unité 10</div>
+    <h1>Un comprimé matin, midi et soir</h1>
+    <div class="sub">Flashcards du lexique — <b>le corps, la santé et les soins</b> · Professeur Paul de Tarse</div>
+  </header>
+
+  <!-- ACCUEIL -->
+  <section id="home" class="panel">
+    <h2>Choisissez vos thèmes</h2>
+    <div class="chips" id="chips"></div>
+    <div style="margin-top:12px">
+      <button class="chip" id="allBtn" type="button">Tout sélectionner</button>
+      <button class="chip" id="noneBtn" type="button">Tout désélectionner</button>
+    </div>
+
+    <h2>Sens de révision</h2>
+    <div class="seg" id="dir">
+      <button data-d="fr" class="on" type="button">Français → Portugais</button>
+      <button data-d="pt" type="button">Portugais → Français</button>
+    </div>
+
+    <button class="go" id="start" type="button">Commencer</button>
+  </section>
+
+  <!-- ÉTUDE -->
+  <section id="study" class="hide">
+    <div class="bar">
+      <span class="count" id="count">1 / 1</span>
+      <div class="track"><div class="fill" id="fill"></div></div>
+      <button class="quit" id="quit" type="button">Quitter</button>
+    </div>
+
+    <div class="scene">
+      <div class="card" id="card">
+        <div class="face front">
+          <div class="tag" id="secF"></div>
+          <div class="term" id="front"></div>
+          <div class="hint">Cliquez sur la carte pour voir la réponse</div>
+        </div>
+        <div class="face back">
+          <div class="tag" id="secB"></div>
+          <div class="trad" id="trad"></div>
+          <div class="orig" id="orig"></div>
+          <div class="ex"><span class="lab">Exemple</span><span id="ex"></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="acts" id="actsHidden">
+      <button class="reveal" id="revealBtn" type="button">Voir la réponse</button>
+    </div>
+    <div class="acts hide" id="actsShown">
+      <button class="again" id="againBtn" type="button">À revoir</button>
+      <button class="know" id="knowBtn" type="button">Je sais</button>
+    </div>
+    <div class="keys"><kbd>espace</kbd> retourner · <kbd>←</kbd> à revoir · <kbd>→</kbd> je sais</div>
+  </section>
+
+  <!-- BILAN -->
+  <section id="done" class="panel hide">
+    <div class="score" id="score">0 %</div>
+    <div class="scoresub" id="scoresub"></div>
+    <div class="miss hide" id="missBox">
+      <h3>À revoir</h3>
+      <ul id="missList"></ul>
+    </div>
+    <div class="again-btns">
+      <button class="go" id="redo" style="margin:0" type="button">Revoir les erreurs</button>
+      <button class="go" id="restart" style="margin:0;background:#fff;color:var(--blue);border:2px solid var(--blue)" type="button">Nouvelle session</button>
+    </div>
+  </section>
+
+  <footer>
+    122 cartes · vocabulaire principal (<span style="color:var(--red);font-weight:700">*</span>) de <i>Défi Actuel A1-A2</i>, unité 10, pp. 162-175.
+  </footer>
+</div>
+
+<script>
+const DATA = [{"s":"Le corps","f":"la tête","p":"a cabeça","e":"J'ai mal à la tête depuis ce matin."},{"s":"Le corps","f":"la gorge","p":"a garganta","e":"J'ai mal à la gorge et je tousse beaucoup."},{"s":"Le corps","f":"le dos","p":"as costas","e":"Le kinésithérapeute soigne les gens qui ont mal au dos."},{"s":"Le corps","f":"le ventre","p":"a barriga, o ventre","e":"J'ai trop mangé : maintenant j'ai mal au ventre."},{"s":"Le corps","f":"le bras / les bras","p":"o braço / os braços","e":"L'infirmière m'a fait une piqûre dans le bras."},{"s":"Le corps","f":"la jambe / les jambes","p":"a perna / as pernas","e":"Après l'accident, il ne pouvait plus bouger la jambe droite."},{"s":"Le corps","f":"la main / les mains","p":"a mão / as mãos","e":"Le massothérapeute travaille avec ses mains."},{"s":"Le corps","f":"le pied / les pieds","p":"o pé / os pés","e":"J'ai marché toute la journée : j'ai mal aux pieds."},{"s":"Le corps","f":"l'épaule (f.) / les épaules","p":"o ombro / os ombros","e":"Le massage antistress, c'est la tête, le dos et les épaules."},{"s":"Le corps","f":"la peau","p":"a pele","e":"Le dermatologue est le médecin spécialiste des maladies de la peau."},{"s":"Le corps","f":"le corps","p":"o corpo","e":"Le massage complet, c'est un massage de tout le corps."},{"s":"Le visage","f":"l'œil (m.) / les yeux","p":"o olho / os olhos","e":"J'ai les yeux fatigués parce que je travaille sur l'ordinateur."},{"s":"Le visage","f":"l'oreille (f.) / les oreilles","p":"a orelha, o ouvido","e":"Quand j'étais petit, j'avais souvent mal aux oreilles : c'étaient des otites."},{"s":"Le visage","f":"le nez","p":"o nariz","e":"Quand on a le nez qui coule, on va directement à la pharmacie."},{"s":"Le visage","f":"la bouche","p":"a boca","e":"Est-ce que vous respirez par le nez ou par la bouche ?"},{"s":"Le visage","f":"la dent / les dents","p":"o dente / os dentes","e":"Je me brosse les dents après chaque repas."},{"s":"Le visage","f":"le cerveau","p":"o cérebro","e":"Notre corps et notre cerveau ont besoin d'être hydratés."},{"s":"Les professionnels","f":"un/e professionnel/le de santé","p":"um/a profissional de saúde","e":"Le pharmacien est le professionnel de santé le plus consulté en France."},{"s":"Les professionnels","f":"un médecin","p":"um/a médico/a","e":"En moyenne, les Français consultent leur médecin trois fois par an."},{"s":"Les professionnels","f":"un médecin généraliste","p":"um/a clínico/a geral","e":"Depuis 2010, le nombre de médecins généralistes diminue en France."},{"s":"Les professionnels","f":"un docteur","p":"um/a doutor/a","e":"Avant, on ne faisait pas 50 km en voiture pour voir un docteur."},{"s":"Les professionnels","f":"un/e spécialiste","p":"um/a especialista","e":"Quand j'avais besoin d'un spécialiste, mon médecin me conseillait un collègue."},{"s":"Les professionnels","f":"un pharmacien / une pharmacienne","p":"um/a farmacêutico/a","e":"La pharmacienne m'a conseillé un sirop contre la toux."},{"s":"Les professionnels","f":"la pharmacie","p":"a farmácia","e":"Neuf Français sur dix vont directement à la pharmacie pour acheter des médicaments."},{"s":"Les professionnels","f":"un/e dentiste","p":"um/a dentista","e":"Trois Français sur dix ne consultent pas le dentiste parce qu'ils ont peur."},{"s":"Les professionnels","f":"un/e dermatologue","p":"um/a dermatologista","e":"Il faut attendre environ trois mois pour un rendez-vous chez le dermatologue."},{"s":"Les professionnels","f":"un infirmier / une infirmière","p":"um/a enfermeiro/a","e":"Huit infirmiers sur dix sont des femmes."},{"s":"Les professionnels","f":"un/e kinésithérapeute","p":"um/a fisioterapeuta","e":"Le kinésithérapeute est le spécialiste du corps et de la mobilité."},{"s":"Les professionnels","f":"un/e massothérapeute","p":"um/a massoterapeuta (no Québec)","e":"Au Québec, le massothérapeute utilise aussi la musicothérapie."},{"s":"Les professionnels","f":"un/e patient/e","p":"um/a paciente","e":"Les médecins étaient débordés : ils ne pouvaient pas recevoir les patients."},{"s":"Les professionnels","f":"un cabinet médical","p":"um consultório médico","e":"Dans ma région, beaucoup de cabinets médicaux ont fermé."},{"s":"Les professionnels","f":"un centre de soins","p":"um centro de tratamentos","e":"Notre centre de soins vous propose la massothérapie et la musicothérapie."},{"s":"Les professionnels","f":"l'hôpital (m.)","p":"o hospital","e":"Avant, ils travaillaient à l'hôpital ; maintenant, non."},{"s":"Les professionnels","f":"la fac de médecine","p":"a faculdade de medicina","e":"Nous passions devant la fac de médecine tous les matins."},{"s":"Les professionnels","f":"la médecine","p":"a medicina","e":"Depuis l'Antiquité, on utilise l'ail en cuisine et en médecine."},{"s":"Les professionnels","f":"un désert médical","p":"um deserto médico","e":"En France, 30 % de la population vit dans un désert médical."},{"s":"Les professionnels","f":"consulter (un médecin)","p":"consultar (um médico)","e":"Quel professionnel faut-il consulter quand on a mal au dos ?"},{"s":"Les professionnels","f":"prendre / avoir un rendez-vous","p":"marcar / ter uma consulta","e":"Plus de 25 millions de Français ont des difficultés à avoir un rendez-vous médical."},{"s":"Les professionnels","f":"une ordonnance","p":"uma receita médica","e":"Le médecin m'a fait une ordonnance pour trois médicaments."},{"s":"Les professionnels","f":"faire un contrôle","p":"fazer uma consulta de rotina","e":"Une fois par an, je vais chez le dentiste pour faire un contrôle."},{"s":"Les professionnels","f":"le temps d'attente","p":"o tempo de espera","e":"Beaucoup de gens renoncent à une visite à cause du temps d'attente."},{"s":"Les professionnels","f":"renoncer à une visite","p":"desistir de uma consulta","e":"Un Français sur deux a déjà renoncé à une visite chez le dermatologue."},{"s":"Les professionnels","f":"être débordé/e","p":"estar sobrecarregado/a","e":"Les médecins de la région étaient débordés."},{"s":"Les professionnels","f":"recevoir un/e patient/e","p":"atender um/a paciente","e":"Le docteur ne pouvait pas me recevoir avant trois semaines."},{"s":"Les professionnels","f":"au domicile des patients","p":"no domicílio dos pacientes","e":"Les infirmières libérales font des pansements au domicile des patients."},{"s":"Maladies et symptômes","f":"une maladie","p":"uma doença","e":"À deux, choisissez une maladie et faites la liste des symptômes."},{"s":"Maladies et symptômes","f":"être malade","p":"estar doente","e":"Quand j'étais malade, j'appelais mon médecin et il venait chez moi."},{"s":"Maladies et symptômes","f":"un symptôme","p":"um sintoma","e":"Le premier symptôme de la grippe, c'est la fièvre."},{"s":"Maladies et symptômes","f":"un mal / les maux","p":"um mal / os males","e":"Pour les petits maux du quotidien, on va directement à la pharmacie."},{"s":"Maladies et symptômes","f":"un bobo (familier)","p":"um dodói, um probleminha","e":"En Corse, on soigne les petits bobos du quotidien avec des plantes."},{"s":"Maladies et symptômes","f":"une grippe","p":"uma gripe","e":"À ton avis, qu'est-ce qui fatigue le plus, l'angine ou la grippe ?"},{"s":"Maladies et symptômes","f":"un rhume","p":"um resfriado","e":"Le thym est le remède le plus connu contre le rhume."},{"s":"Maladies et symptômes","f":"une angine","p":"uma amigdalite, infecção de garganta","e":"Vous avez une angine : il faut prendre des antibiotiques."},{"s":"Maladies et symptômes","f":"une otite","p":"uma otite","e":"Mon fils a une otite : il a très mal à l'oreille."},{"s":"Maladies et symptômes","f":"une carie / les caries","p":"uma cárie / as cáries","e":"Le problème le plus fréquent chez le dentiste, ce sont les caries."},{"s":"Maladies et symptômes","f":"la fièvre / avoir de la fièvre","p":"a febre / estar com febre","e":"Le mois dernier, j'avais 39 de fièvre et les médecins étaient débordés."},{"s":"Maladies et symptômes","f":"la toux / tousser","p":"a tosse / tossir","e":"Je tousse beaucoup : je vais acheter un sirop contre la toux."},{"s":"Maladies et symptômes","f":"la nausée / avoir envie de vomir","p":"a náusea / ter vontade de vomitar","e":"Vous avez la nausée ou envie de vomir ?"},{"s":"Maladies et symptômes","f":"la douleur / les douleurs","p":"a dor / as dores","e":"Un peu d'ail sur la dent calme la douleur."},{"s":"Maladies et symptômes","f":"le mal de tête / les maux de tête","p":"a dor de cabeça","e":"L'eau est le remède le plus simple quand on a mal à la tête."},{"s":"Maladies et symptômes","f":"le mal de gorge","p":"a dor de garganta","e":"On utilise le citron pour soigner le mal de gorge."},{"s":"Maladies et symptômes","f":"le mal de dos","p":"a dor nas costas","e":"On consulte le kinésithérapeute pour soulager le mal de dos."},{"s":"Maladies et symptômes","f":"les maux de ventre","p":"as dores de barriga","e":"En infusion, la menthe est très efficace contre les maux de ventre."},{"s":"Maladies et symptômes","f":"une piqûre d'insecte","p":"uma picada de inseto","e":"La menthe calme aussi la douleur des piqûres d'insecte."},{"s":"Maladies et symptômes","f":"une brûlure / se brûler","p":"uma queimadura / queimar-se","e":"Avant, quand on se brûlait, on mettait du beurre sur la brûlure."},{"s":"Maladies et symptômes","f":"une opération / un accident","p":"uma cirurgia / um acidente","e":"On consulte le kiné après une opération ou un accident."},{"s":"Maladies et symptômes","f":"les problèmes de circulation","p":"os problemas de circulação","e":"Le massage des pieds est idéal pour les problèmes de circulation."},{"s":"Maladies et symptômes","f":"les insomnies (f.)","p":"a insônia","e":"Ces massages sont efficaces contre le stress, les insomnies et les maux de tête."},{"s":"Maladies et symptômes","f":"le stress / être stressé/e","p":"o estresse / estar estressado/a","e":"Mes collègues sont stressés : je leur conseille de faire une pause."},{"s":"Dire ce qu'on a","f":"Qu'est-ce que tu as ?","p":"O que você tem?","e":"— Je ne me sens pas bien… — Qu'est-ce que tu as ?"},{"s":"Dire ce qu'on a","f":"Je ne me sens pas bien.","p":"Não estou me sentindo bem.","e":"Papa, je ne me sens pas bien, je ne vais pas à l'école."},{"s":"Dire ce qu'on a","f":"Je me sens mieux. / Je vais mieux.","p":"Estou me sentindo melhor.","e":"J'ai pris du paracétamol et maintenant je me sens mieux."},{"s":"Dire ce qu'on a","f":"J'ai mal à la tête / au ventre / aux dents.","p":"Estou com dor de cabeça / de barriga / de dente.","e":"J'ai mal à la gorge et j'ai aussi mal à la tête."},{"s":"Dire ce qu'on a","f":"Vous avez mal à une dent ?","p":"Está com dor num dente?","e":"Vous avez mal à une dent ? Un peu d'ail calme la douleur."},{"s":"Dire ce qu'on a","f":"J'ai de la fièvre.","p":"Estou com febre.","e":"Attends, papa, j'ai de la fièvre ! Au moins 42 degrés !"},{"s":"Dire ce qu'on a","f":"Je tousse.","p":"Estou tossindo.","e":"Je tousse depuis trois jours, mais je n'ai pas de fièvre."},{"s":"Dire ce qu'on a","f":"J'ai la nausée. / J'ai envie de vomir.","p":"Estou enjoado/a. / Tenho vontade de vomitar.","e":"J'ai la nausée depuis ce matin : je voudrais des comprimés."},{"s":"Dire ce qu'on a","f":"Je suis fatigué/e.","p":"Estou cansado/a.","e":"Je suis fatiguée en ce moment : je manque de sommeil."},{"s":"Dire ce qu'on a","f":"avoir le nez qui coule","p":"estar com o nariz escorrendo","e":"Quand on a mal à la tête ou quand on a le nez qui coule, on va à la pharmacie."},{"s":"La santé et la forme","f":"la santé","p":"a saúde","e":"La musique et les rythmes ont des effets positifs sur la santé."},{"s":"La santé et la forme","f":"être en (pleine) forme","p":"estar em (plena) forma","e":"Le citron contient de la vitamine C, indispensable pour être en forme."},{"s":"La santé et la forme","f":"avoir de l'énergie","p":"ter energia","e":"Voici notre playlist pour avoir de l'énergie le matin."},{"s":"La santé et la forme","f":"être de bonne humeur","p":"estar de bom humor","e":"Après le massage, je suis toujours de bonne humeur."},{"s":"La santé et la forme","f":"le bien-être","p":"o bem-estar","e":"Le centre propose la massothérapie pour un bien-être total."},{"s":"Médicaments et remèdes","f":"un médicament / prendre des médicaments","p":"um remédio / tomar remédios","e":"Vous allez prendre des médicaments pendant une semaine."},{"s":"Médicaments et remèdes","f":"un comprimé","p":"um comprimido","e":"Un comprimé matin, midi et soir."},{"s":"Médicaments et remèdes","f":"un cachet (d'aspirine)","p":"um comprimido (de aspirina)","e":"Je vais te donner un cachet contre les maux de tête."},{"s":"Médicaments et remèdes","f":"une boîte de paracétamol","p":"uma caixa de paracetamol","e":"J'ai acheté la boîte de paracétamol qui contient le plus de comprimés."},{"s":"Médicaments et remèdes","f":"un antidouleur","p":"um analgésico","e":"Je voudrais un antidouleur, s'il vous plaît."},{"s":"Médicaments et remèdes","f":"des antibiotiques (m.)","p":"antibióticos","e":"Le médecin m'a donné des antibiotiques pour mon angine."},{"s":"Médicaments et remèdes","f":"du sirop / un sirop contre la toux","p":"xarope / um xarope para a tosse","e":"Je vais chercher le sirop contre la toux."},{"s":"Médicaments et remèdes","f":"des pastilles pour la gorge","p":"pastilhas para a garganta","e":"J'ai acheté des pastilles miel-citron pour la gorge."},{"s":"Médicaments et remèdes","f":"une piqûre / faire une piqûre","p":"uma injeção / aplicar uma injeção","e":"On va chez le médecin : il va te faire une piqûre pour aller mieux."},{"s":"Médicaments et remèdes","f":"un pansement","p":"um curativo","e":"L'infirmière fait des pansements après une opération."},{"s":"Médicaments et remèdes","f":"une prise de sang","p":"um exame de sangue","e":"Quel professionnel consulter quand on doit faire une prise de sang ?"},{"s":"Médicaments et remèdes","f":"un remède de grand-mère","p":"um remédio caseiro (de vovó)","e":"En Corse, les remèdes de grand-mère les plus naturels sont aussi les moins chers."},{"s":"Médicaments et remèdes","f":"un remède naturel","p":"um remédio natural","e":"Il a un livre sur les remèdes naturels les plus anciens."},{"s":"Médicaments et remèdes","f":"se soigner","p":"tratar-se, cuidar-se","e":"En Corse, la nature offre tout pour se soigner."},{"s":"Médicaments et remèdes","f":"soulager / calmer la douleur","p":"aliviar / acalmar a dor","e":"On consulte le kiné pour soulager les douleurs."},{"s":"Médicaments et remèdes","f":"diminuer les douleurs / réduire le stress","p":"diminuir as dores / reduzir o estresse","e":"La massothérapie diminue les douleurs et réduit le stress."},{"s":"Médicaments et remèdes","f":"les soins / les soins médicaux","p":"os cuidados / os cuidados médicos","e":"Qu'est-ce que vous pensez de ce genre de soins ?"},{"s":"Médicaments et remèdes","f":"la rééducation","p":"a reabilitação (motora)","e":"Après l'opération, il fait de la rééducation avec un kinésithérapeute."},{"s":"Médicaments et remèdes","f":"un massage / le massage antistress","p":"uma massagem / a massagem antiestresse","e":"On vous conseille le massage antistress pour bien dormir."},{"s":"Médicaments et remèdes","f":"la massothérapie / la musicothérapie","p":"a massoterapia / a musicoterapia","e":"Pendant les soins, ils utilisent aussi la musicothérapie."},{"s":"Médicaments et remèdes","f":"se détendre / se relaxer","p":"descontrair-se / relaxar","e":"Pour vous détendre, on vous recommande d'écouter cet album."},{"s":"Médicaments et remèdes","f":"une infusion / en infusion","p":"um chá de ervas / em infusão","e":"L'infusion de thym est le remède de grand-mère le plus connu."},{"s":"Médicaments et remèdes","f":"une plante","p":"uma planta","e":"La menthe est la plante la plus efficace contre les maux de ventre."},{"s":"Médicaments et remèdes","f":"le citron","p":"o limão-siciliano, amarelo (limão verde = le citron vert)","e":"Le citron est le fruit méditerranéen qui contient le plus de vitamine C."},{"s":"Médicaments et remèdes","f":"l'ail (m.) / la menthe / le thym","p":"o alho / a hortelã / o tomilho","e":"L'ail, la menthe et le thym sont des remèdes de grand-mère très anciens."},{"s":"Médicaments et remèdes","f":"le miel / le gingembre / le beurre","p":"o mel / o gengibre / a manteiga","e":"Ma grand-mère mettait du miel dans l'infusion, du gingembre dans le thé et du beurre sur les brûlures."},{"s":"Médicaments et remèdes","f":"l'eau (f.) / être hydraté","p":"a água / estar hidratado","e":"Notre corps a besoin d'être hydraté en permanence : buvons de l'eau !"},{"s":"Médicaments et remèdes","f":"la vitamine C / un aliment","p":"a vitamina C / um alimento","e":"C'est un aliment qui contient beaucoup de vitamine C."},{"s":"Médicaments et remèdes","f":"efficace","p":"eficaz","e":"Voici les remèdes les plus simples et les plus efficaces."},{"s":"Médicaments et remèdes","f":"prendre les pastilles après le repas","p":"tomar as pastilhas depois da refeição","e":"La pharmacienne m'a dit de prendre les pastilles après le repas."},{"s":"Médicaments et remèdes","f":"montrer une partie de son corps","p":"mostrar uma parte do corpo","e":"À deux, montrez une partie de votre corps : votre camarade dit son nom en français."},{"s":"Donner un conseil","f":"demander conseil (à quelqu'un)","p":"pedir conselho (a alguém)","e":"Quand j'ai un petit problème de santé, je demande conseil au pharmacien."},{"s":"Donner un conseil","f":"donner des conseils / un conseil utile","p":"dar conselhos / um conselho útil","e":"Ils m'ont donné des conseils très utiles."},{"s":"Donner un conseil","f":"Il est conseillé de + infinitif","p":"É recomendável + infinitivo","e":"Il est conseillé de voir un dentiste une fois par an."},{"s":"Donner un conseil","f":"je lui / leur conseille de + infinitif","p":"eu o(s) aconselho a + infinitivo","e":"Quand une amie ne peut pas dormir, je lui conseille de boire une infusion."},{"s":"Donner un conseil","f":"je lui / leur propose de + infinitif","p":"eu proponho a ele(s) que + subjuntivo","e":"Mes enfants sont malades : je leur propose de rester à la maison."},{"s":"Donner un conseil","f":"je lui / leur recommande de + infinitif","p":"eu recomendo a ele(s) que + subjuntivo","e":"Mon ami a mal au dos : je lui recommande de faire un massage."},{"s":"Donner un conseil","f":"conseiller / recommander qqch à qqn","p":"aconselhar / recomendar algo a alguém","e":"Le massothérapeute nous a recommandé de la musique à écouter à la maison."}];
+
+const SECTIONS = [];
+DATA.forEach(c => { if (SECTIONS.indexOf(c.s) === -1) SECTIONS.push(c.s); });
+
+const $ = id => document.getElementById(id);
+const chosen = new Set(SECTIONS);
+let dir = 'fr';
+let queue = [], idx = 0, total = 0, missed = [], flipped = false, sessionCards = [];
+
+/* ---------- accueil ---------- */
+const chipsEl = $('chips');
+SECTIONS.forEach(s => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'chip on';
+  b.innerHTML = s + '<span class="n">' + DATA.filter(c => c.s === s).length + '</span>';
+  b.onclick = () => {
+    if (chosen.has(s)) { chosen.delete(s); b.classList.remove('on'); }
+    else { chosen.add(s); b.classList.add('on'); }
+    $('start').disabled = chosen.size === 0;
+  };
+  chipsEl.appendChild(b);
+});
+function setAll(on) {
+  chosen.clear();
+  [...chipsEl.children].forEach((b, i) => {
+    b.classList.toggle('on', on);
+    if (on) chosen.add(SECTIONS[i]);
+  });
+  $('start').disabled = !on;
+}
+$('allBtn').onclick = () => setAll(true);
+$('noneBtn').onclick = () => setAll(false);
+
+[...$('dir').children].forEach(b => {
+  b.onclick = () => {
+    [...$('dir').children].forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    dir = b.dataset.d;
+  };
+});
+
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+$('start').onclick = () => {
+  sessionCards = shuffle(DATA.filter(c => chosen.has(c.s)).slice());
+  begin(sessionCards);
+};
+
+function begin(cards) {
+  queue = cards.slice();
+  total = queue.length;
+  idx = 0; missed = [];
+  $('home').classList.add('hide');
+  $('done').classList.add('hide');
+  $('study').classList.remove('hide');
+  render();
+}
+
+/* ---------- étude ---------- */
+function render() {
+  if (idx >= queue.length) return finish();
+  const c = queue[idx];
+  flipped = false;
+  $('card').classList.remove('flip');
+  $('actsHidden').classList.remove('hide');
+  $('actsShown').classList.add('hide');
+
+  $('secF').textContent = c.s;
+  $('secB').textContent = c.s;
+
+  if (dir === 'fr') {
+    $('front').innerHTML = '<span class="star">*</span>' + esc(c.f);
+    $('trad').textContent = c.p;
+    $('orig').innerHTML = '<span style="color:var(--red)">*</span> ' + esc(c.f);
+  } else {
+    $('front').innerHTML = esc(c.p);
+    $('trad').innerHTML = '<span style="color:var(--red)">*</span> ' + esc(c.f);
+    $('orig').textContent = c.p;
+  }
+  $('ex').textContent = '« ' + c.e + ' »';
+
+  $('count').textContent = (idx + 1) + ' / ' + total;
+  $('fill').style.width = (idx / total * 100) + '%';
+}
+
+function esc(t) {
+  return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function flip() {
+  if (flipped) return;
+  flipped = true;
+  $('card').classList.add('flip');
+  $('actsHidden').classList.add('hide');
+  $('actsShown').classList.remove('hide');
+}
+
+function answer(ok) {
+  if (!flipped) { flip(); return; }
+  if (!ok) missed.push(queue[idx]);
+  idx++;
+  render();
+}
+
+$('card').onclick = flip;
+$('revealBtn').onclick = flip;
+$('knowBtn').onclick = () => answer(true);
+$('againBtn').onclick = () => answer(false);
+$('quit').onclick = () => {
+  $('study').classList.add('hide');
+  $('home').classList.remove('hide');
+};
+
+document.addEventListener('keydown', e => {
+  if ($('study').classList.contains('hide')) return;
+  if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); flip(); }
+  else if (e.code === 'ArrowLeft') { e.preventDefault(); answer(false); }
+  else if (e.code === 'ArrowRight') { e.preventDefault(); answer(true); }
+});
+
+/* ---------- bilan ---------- */
+function finish() {
+  $('fill').style.width = '100%';
+  $('study').classList.add('hide');
+  $('done').classList.remove('hide');
+
+  const ok = total - missed.length;
+  const pct = total ? Math.round(ok / total * 100) : 0;
+  $('score').textContent = pct + ' %';
+  $('scoresub').textContent = ok + ' carte' + (ok > 1 ? 's' : '') + ' sur ' + total + ' — ' +
+    (pct === 100 ? 'parfait !' : pct >= 80 ? 'très bien !' : pct >= 50 ? 'continuez comme ça.' : 'encore un tour.');
+
+  const box = $('missBox'), list = $('missList');
+  list.innerHTML = '';
+  if (missed.length) {
+    box.classList.remove('hide');
+    missed.forEach(c => {
+      const li = document.createElement('li');
+      li.innerHTML = '<b>' + esc(c.f) + '</b> — ' + esc(c.p);
+      list.appendChild(li);
+    });
+    $('redo').disabled = false;
+    $('redo').textContent = 'Revoir les ' + missed.length + ' erreur' + (missed.length > 1 ? 's' : '');
+  } else {
+    box.classList.add('hide');
+    $('redo').disabled = true;
+    $('redo').textContent = 'Aucune erreur';
+  }
+}
+
+$('redo').onclick = () => { if (missed.length) begin(shuffle(missed.slice())); };
+$('restart').onclick = () => {
+  $('done').classList.add('hide');
+  $('home').classList.remove('hide');
+};
+</script>
+</body>
+</html>
