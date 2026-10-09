@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flashcards — Unité 7 · La Semaine du goût</title>
+<style>
+  :root{
+    --blue:#002F87; --red:#D5001C; --ink:#1A1A1A; --grey:#6B6B6B;
+    --ocre:#FDEAD3; --sky:#E8EEF7; --line:#E2E5EC; --bg:#F6F7F9;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    color:var(--ink); background:var(--bg);
+    min-height:100vh; display:flex; flex-direction:column; align-items:center;
+    padding:0 16px 40px;
+  }
+  .wrap{width:100%; max-width:760px}
+
+  header{padding:28px 0 18px; border-bottom:3px solid var(--red); margin-bottom:22px}
+  .kicker{font-size:12px; letter-spacing:.14em; font-weight:700; color:var(--red); text-transform:uppercase}
+  h1{font-size:clamp(24px,5vw,34px); line-height:1.15; color:var(--blue); margin:6px 0 4px; font-weight:800; letter-spacing:-.01em}
+  .sub{font-size:14px; color:var(--grey)}
+  .sub b{color:var(--ink); font-weight:600}
+
+  .panel{background:#fff; border:1px solid var(--line); border-radius:14px; padding:22px}
+  .panel h2{font-size:13px; letter-spacing:.1em; text-transform:uppercase; color:var(--blue); margin:0 0 12px; font-weight:700}
+  .panel h2:not(:first-child){margin-top:26px}
+
+  .chips{display:flex; flex-wrap:wrap; gap:8px}
+  .chip{
+    border:1.5px solid var(--line); background:#fff; color:var(--ink);
+    border-radius:999px; padding:8px 15px; font-size:14px; cursor:pointer;
+    font-family:inherit; transition:.13s; user-select:none;
+  }
+  .chip:hover{border-color:var(--blue)}
+  .chip.on{background:var(--blue); border-color:var(--blue); color:#fff; font-weight:600}
+  .chip .n{opacity:.6; font-size:12px; margin-left:5px}
+
+  .seg{display:inline-flex; border:1.5px solid var(--line); border-radius:10px; overflow:hidden; background:#fff}
+  .seg button{
+    border:0; background:#fff; padding:10px 18px; font-size:14px; cursor:pointer;
+    font-family:inherit; color:var(--grey); transition:.13s;
+  }
+  .seg button.on{background:var(--sky); color:var(--blue); font-weight:700}
+
+  .go{
+    margin-top:28px; width:100%; border:0; border-radius:11px; background:var(--blue); color:#fff;
+    font-size:17px; font-weight:700; padding:16px; cursor:pointer; font-family:inherit; transition:.13s;
+  }
+  .go:hover{background:#00246a}
+  .go:disabled{background:#B9C0CE; cursor:not-allowed}
+
+  /* ---- étude ---- */
+  .bar{display:flex; align-items:center; gap:14px; margin-bottom:14px}
+  .track{flex:1; height:7px; background:#E4E7ED; border-radius:99px; overflow:hidden}
+  .fill{height:100%; width:0; background:var(--blue); border-radius:99px; transition:width .3s}
+  .count{font-size:13px; color:var(--grey); font-variant-numeric:tabular-nums; white-space:nowrap}
+  .quit{border:0; background:none; color:var(--grey); font-size:13px; cursor:pointer; font-family:inherit; text-decoration:underline; padding:0}
+
+  .scene{perspective:1600px; margin-bottom:18px}
+  .card{
+    position:relative; width:100%; min-height:330px;
+    transform-style:preserve-3d; transition:transform .5s cubic-bezier(.3,.8,.3,1); cursor:pointer;
+  }
+  .card.flip{transform:rotateY(180deg)}
+  .face{
+    position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden;
+    background:#fff; border:1px solid var(--line); border-radius:16px;
+    box-shadow:0 2px 14px rgba(0,20,70,.06);
+    padding:32px 28px; display:flex; flex-direction:column; justify-content:center;
+  }
+  .back{transform:rotateY(180deg); justify-content:center}
+  .tag{font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--grey); font-weight:700; margin-bottom:auto}
+  .term{font-size:clamp(24px,5.2vw,34px); font-weight:700; color:var(--blue); line-height:1.25; text-align:center; margin:18px 0}
+  .term .star{color:var(--red); margin-right:.15em}
+  .hint{font-size:13px; color:var(--grey); text-align:center; margin-top:auto}
+
+  .back .tag{margin-bottom:14px; position:absolute; top:32px; left:28px}
+  .trad{font-size:clamp(19px,4vw,25px); font-weight:700; color:var(--ink); line-height:1.3; margin-bottom:4px}
+  .orig{font-size:15px; color:var(--blue); font-weight:600; margin-bottom:20px}
+  .ex{
+    background:var(--ocre); border-radius:11px; padding:16px 18px; font-size:clamp(15px,3.4vw,18px);
+    line-height:1.5; font-style:italic;
+  }
+  .ex .lab{display:block; font-style:normal; font-size:11px; letter-spacing:.12em; text-transform:uppercase;
+    color:#9a6b2f; font-weight:700; margin-bottom:7px}
+
+  .acts{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  .acts button{
+    border-radius:11px; padding:15px 10px; font-size:15px; font-weight:700; cursor:pointer;
+    font-family:inherit; transition:.13s; border:2px solid;
+  }
+  .again{background:#fff; border-color:var(--red); color:var(--red)}
+  .again:hover{background:#FFF1F2}
+  .know{background:var(--blue); border-color:var(--blue); color:#fff}
+  .know:hover{background:#00246a}
+  .reveal{grid-column:1/-1; background:var(--sky); border-color:var(--sky); color:var(--blue)}
+  .reveal:hover{background:#DBE5F4}
+  .keys{text-align:center; font-size:12px; color:var(--grey); margin-top:14px}
+  .keys kbd{background:#fff; border:1px solid var(--line); border-bottom-width:2px; border-radius:5px; padding:1px 6px; font-family:inherit; font-size:11px}
+
+  /* ---- bilan ---- */
+  .score{font-size:56px; font-weight:800; color:var(--blue); line-height:1; text-align:center; margin:6px 0 4px}
+  .scoresub{text-align:center; color:var(--grey); font-size:15px; margin-bottom:24px}
+  .miss{border-top:1px solid var(--line); padding-top:16px; margin-top:4px}
+  .miss h3{font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--red); margin:0 0 10px}
+  .miss ul{margin:0; padding-left:20px; font-size:15px; line-height:1.7}
+  .miss li b{color:var(--blue)}
+  .again-btns{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:24px}
+
+  footer{margin-top:26px; font-size:12px; color:var(--grey); text-align:center; line-height:1.6}
+  .hide{display:none !important}
+  @media(max-width:600px){
+    .face{padding:26px 20px}
+    .back .tag{top:26px; left:20px}
+    .card{min-height:310px}
+    .acts,.again-btns{grid-template-columns:1fr}
+    .keys{display:none}
+    .hint{font-size:12px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="kicker">Français A1.2 · Unité 7</div>
+    <h1>La Semaine du goût</h1>
+    <div class="sub">Flashcards du lexique — <b>les aliments, les saveurs et les repas</b> · Professeur Paulo de Tarso</div>
+  </header>
+
+  <!-- ACCUEIL -->
+  <section id="home" class="panel">
+    <h2>Choisissez vos thèmes</h2>
+    <div class="chips" id="chips"></div>
+    <div style="margin-top:12px">
+      <button class="chip" id="allBtn" type="button">Tout sélectionner</button>
+      <button class="chip" id="noneBtn" type="button">Tout désélectionner</button>
+    </div>
+
+    <h2>Sens de révision</h2>
+    <div class="seg" id="dir">
+      <button data-d="fr" class="on" type="button">Français → Portugais</button>
+      <button data-d="pt" type="button">Portugais → Français</button>
+    </div>
+
+    <button class="go" id="start" type="button">Commencer</button>
+  </section>
+
+  <!-- ÉTUDE -->
+  <section id="study" class="hide">
+    <div class="bar">
+      <span class="count" id="count">1 / 1</span>
+      <div class="track"><div class="fill" id="fill"></div></div>
+      <button class="quit" id="quit" type="button">Quitter</button>
+    </div>
+
+    <div class="scene">
+      <div class="card" id="card">
+        <div class="face front">
+          <div class="tag" id="secF"></div>
+          <div class="term" id="front"></div>
+          <div class="hint">Cliquez sur la carte pour voir la réponse</div>
+        </div>
+        <div class="face back">
+          <div class="tag" id="secB"></div>
+          <div class="trad" id="trad"></div>
+          <div class="orig" id="orig"></div>
+          <div class="ex"><span class="lab">Exemple</span><span id="ex"></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="acts" id="actsHidden">
+      <button class="reveal" id="revealBtn" type="button">Voir la réponse</button>
+    </div>
+    <div class="acts hide" id="actsShown">
+      <button class="again" id="againBtn" type="button">À revoir</button>
+      <button class="know" id="knowBtn" type="button">Je sais</button>
+    </div>
+    <div class="keys"><kbd>espace</kbd> retourner · <kbd>←</kbd> à revoir · <kbd>→</kbd> je sais</div>
+  </section>
+
+  <!-- BILAN -->
+  <section id="done" class="panel hide">
+    <div class="score" id="score">0 %</div>
+    <div class="scoresub" id="scoresub"></div>
+    <div class="miss hide" id="missBox">
+      <h3>À revoir</h3>
+      <ul id="missList"></ul>
+    </div>
+    <div class="again-btns">
+      <button class="go" id="redo" style="margin:0" type="button">Revoir les erreurs</button>
+      <button class="go" id="restart" style="margin:0;background:#fff;color:var(--blue);border:2px solid var(--blue)" type="button">Nouvelle session</button>
+    </div>
+  </section>
+
+  <footer>
+    96 cartes · les mots avec <span style="color:var(--red);font-weight:700">*</span> sont dans le livre, <i>Défi Actuel A1-A2</i>, unité 7, p. 110-111 ; les autres sont du vocabulaire pour aller plus loin.
+  </footer>
+</div>
+
+<script>
+const DATA = [{"s": "Les fruits", "f": "du raisin", "p": "uva", "b": 1, "e": "Je mange du raisin au petit déjeuner."}, {"s": "Les fruits", "f": "des bananes", "p": "bananas", "b": 1, "e": "Il y a des bananes dans la salade de fruits."}, {"s": "Les fruits", "f": "des fraises", "p": "morangos", "b": 1, "e": "J’adore les fraises avec du sucre."}, {"s": "Les fruits", "f": "des pommes", "p": "maçãs", "b": 1, "e": "Elle achète des pommes au marché."}, {"s": "Les fruits", "f": "des citrons", "p": "limões", "b": 1, "e": "Le citron est un fruit acide."}, {"s": "Les fruits", "f": "des oranges", "p": "laranjas", "b": 0, "e": "Je bois un jus d’orange le matin."}, {"s": "Les fruits", "f": "des pamplemousses", "p": "toranjas", "b": 0, "e": "Le pamplemousse est un fruit amer."}, {"s": "Les fruits", "f": "des ananas", "p": "abacaxis", "b": 0, "e": "L’ananas est mon fruit préféré."}, {"s": "Les fruits", "f": "des mangues", "p": "mangas", "b": 0, "e": "Au Brésil, les mangues sont délicieuses."}, {"s": "Les fruits", "f": "de la pastèque", "p": "melancia", "b": 0, "e": "En été, nous mangeons de la pastèque."}, {"s": "Les fruits", "f": "des poires", "p": "peras", "b": 0, "e": "Tu préfères les pommes ou les poires ?"}, {"s": "Les fruits", "f": "des pêches", "p": "pêssegos", "b": 0, "e": "Je n’aime pas beaucoup les pêches."}, {"s": "Les légumes", "f": "des oignons", "p": "cebolas", "b": 1, "e": "Il y a des oignons dans la ratatouille."}, {"s": "Les légumes", "f": "des courgettes", "p": "abobrinhas", "b": 1, "e": "Les courgettes sont des légumes verts."}, {"s": "Les légumes", "f": "des carottes", "p": "cenouras", "b": 1, "e": "Les enfants mangent des carottes à midi."}, {"s": "Les légumes", "f": "des poivrons", "p": "pimentões", "b": 1, "e": "Il y a des poivrons rouges, jaunes et verts."}, {"s": "Les légumes", "f": "du concombre", "p": "pepino", "b": 1, "e": "Je mets du concombre dans la salade composée."}, {"s": "Les légumes", "f": "des aubergines", "p": "berinjelas", "b": 1, "e": "Les aubergines sont violettes."}, {"s": "Les légumes", "f": "des tomates", "p": "tomates", "b": 1, "e": "J’achète des tomates pour la salade."}, {"s": "Les légumes", "f": "de la salade", "p": "alface", "b": 1, "e": "Nous mangeons de la salade avec le plat."}, {"s": "Les légumes", "f": "des pommes de terre", "p": "batatas", "b": 0, "e": "On fait les frites avec des pommes de terre."}, {"s": "Les légumes", "f": "de l’ail", "p": "alho", "b": 0, "e": "Il y a de l’ail dans ce plat."}, {"s": "Les légumes", "f": "des champignons", "p": "cogumelos", "b": 0, "e": "Je voudrais une pizza avec des champignons."}, {"s": "Les légumes", "f": "des haricots verts", "p": "vagem", "b": 0, "e": "Ce soir, on mange du poulet et des haricots verts."}, {"s": "Les légumes", "f": "du brocoli", "p": "brócolis", "b": 0, "e": "Mon fils n’aime pas le brocoli."}, {"s": "Les légumes", "f": "des épinards", "p": "espinafre", "b": 0, "e": "Les épinards sont bons pour la santé."}, {"s": "Les légumes", "f": "du chou", "p": "repolho", "b": 0, "e": "En hiver, je fais une soupe avec du chou."}, {"s": "Viande, poisson, œufs", "f": "de la viande", "p": "carne", "b": 1, "e": "Je ne mange pas de viande : je suis végétarien."}, {"s": "Viande, poisson, œufs", "f": "du poisson", "p": "peixe", "b": 1, "e": "Le vendredi, nous mangeons du poisson."}, {"s": "Viande, poisson, œufs", "f": "des œufs", "p": "ovos", "b": 1, "e": "Il faut trois œufs pour faire ce gâteau."}, {"s": "Viande, poisson, œufs", "f": "du poulet", "p": "frango", "b": 0, "e": "Le dimanche, ma mère cuisine du poulet."}, {"s": "Viande, poisson, œufs", "f": "du bœuf", "p": "carne bovina", "b": 0, "e": "Les Brésiliens mangent beaucoup de bœuf."}, {"s": "Viande, poisson, œufs", "f": "du porc", "p": "carne de porco", "b": 0, "e": "Il ne mange pas de porc."}, {"s": "Viande, poisson, œufs", "f": "du jambon", "p": "presunto", "b": 0, "e": "Je prends un sandwich avec du jambon et du fromage."}, {"s": "Viande, poisson, œufs", "f": "des saucisses", "p": "linguiças", "b": 0, "e": "Nous faisons un barbecue avec des saucisses."}, {"s": "Viande, poisson, œufs", "f": "du saumon", "p": "salmão", "b": 0, "e": "Le saumon est un poisson rose."}, {"s": "Viande, poisson, œufs", "f": "du thon", "p": "atum", "b": 0, "e": "Elle prépare une salade avec du thon."}, {"s": "Viande, poisson, œufs", "f": "des crevettes", "p": "camarões", "b": 0, "e": "À la plage, on mange des crevettes."}, {"s": "Les produits laitiers", "f": "du lait", "p": "leite", "b": 0, "e": "Les enfants boivent du lait le matin."}, {"s": "Les produits laitiers", "f": "du fromage", "p": "queijo", "b": 0, "e": "Les Français mangent beaucoup de fromage."}, {"s": "Les produits laitiers", "f": "des yaourts", "p": "iogurtes", "b": 0, "e": "Je mange un yaourt au dessert."}, {"s": "Les produits laitiers", "f": "de la crème fraîche", "p": "creme de leite fresco", "b": 0, "e": "J’ajoute de la crème fraîche dans la soupe."}, {"s": "Céréales et féculents", "f": "du riz", "p": "arroz", "b": 1, "e": "Au Brésil, on mange du riz tous les jours."}, {"s": "Céréales et féculents", "f": "des frites", "p": "batatas fritas", "b": 1, "e": "Les frites sont jaunes et salées."}, {"s": "Céréales et féculents", "f": "du pain", "p": "pão", "b": 0, "e": "J’achète du pain à la boulangerie."}, {"s": "Céréales et féculents", "f": "des pâtes", "p": "massa, macarrão", "b": 0, "e": "Ce soir, je cuisine des pâtes."}, {"s": "Céréales et féculents", "f": "des céréales", "p": "cereais", "b": 0, "e": "Il mange des céréales avec du lait."}, {"s": "Céréales et féculents", "f": "de la farine", "p": "farinha", "b": 0, "e": "Il faut de la farine pour faire du pain."}, {"s": "Céréales et féculents", "f": "du maïs", "p": "milho", "b": 0, "e": "Je mets du maïs dans ma salade."}, {"s": "Céréales et féculents", "f": "des haricots", "p": "feijão", "b": 0, "e": "Les Brésiliens mangent du riz et des haricots."}, {"s": "Céréales et féculents", "f": "des lentilles", "p": "lentilhas", "b": 0, "e": "Les lentilles sont des féculents."}, {"s": "Céréales et féculents", "f": "de la semoule", "p": "sêmola", "b": 0, "e": "On fait le couscous avec de la semoule."}, {"s": "Les boissons", "f": "de l’eau", "p": "água", "b": 0, "e": "Je bois de l’eau pendant le repas."}, {"s": "Les boissons", "f": "du jus de fruits", "p": "suco de frutas", "b": 0, "e": "Les enfants boivent du jus de fruits au goûter."}, {"s": "Les boissons", "f": "du café", "p": "café", "b": 0, "e": "Je prends du café au petit déjeuner."}, {"s": "Les boissons", "f": "du thé", "p": "chá", "b": 0, "e": "Tu préfères le thé ou le café ?"}, {"s": "Les boissons", "f": "du chocolat chaud", "p": "chocolate quente", "b": 0, "e": "En hiver, j’aime boire du chocolat chaud."}, {"s": "Les boissons", "f": "du soda", "p": "refrigerante", "b": 0, "e": "Le soda est une boisson très sucrée."}, {"s": "Les boissons", "f": "du vin", "p": "vinho", "b": 0, "e": "Mes parents boivent du vin au dîner."}, {"s": "Les boissons", "f": "de la bière", "p": "cerveja", "b": 0, "e": "Il boit de la bière avec ses amis."}, {"s": "Les produits sucrés", "f": "du sucre", "p": "açúcar", "b": 0, "e": "Je ne mets pas de sucre dans mon café."}, {"s": "Les produits sucrés", "f": "du chocolat", "p": "chocolate", "b": 0, "e": "Ma fille adore le chocolat."}, {"s": "Les produits sucrés", "f": "de la confiture", "p": "geleia", "b": 0, "e": "Je mange du pain avec de la confiture."}, {"s": "Les produits sucrés", "f": "du miel", "p": "mel", "b": 0, "e": "Elle met du miel dans son thé."}, {"s": "Les produits sucrés", "f": "des gâteaux", "p": "bolos", "b": 0, "e": "Ma grand-mère fait des gâteaux délicieux."}, {"s": "Les produits sucrés", "f": "des biscuits", "p": "biscoitos", "b": 0, "e": "Au goûter, je mange des biscuits."}, {"s": "Les produits sucrés", "f": "des bonbons", "p": "balas", "b": 0, "e": "Les enfants aiment beaucoup les bonbons."}, {"s": "Les produits sucrés", "f": "de la glace", "p": "sorvete", "b": 0, "e": "En été, nous mangeons de la glace."}, {"s": "Les matières grasses", "f": "de l’huile", "p": "óleo", "b": 0, "e": "Il faut de l’huile pour faire des frites."}, {"s": "Les matières grasses", "f": "de l’huile d’olive", "p": "azeite", "b": 0, "e": "Je mets de l’huile d’olive sur la salade."}, {"s": "Les matières grasses", "f": "du beurre", "p": "manteiga", "b": 0, "e": "Je mange du pain avec du beurre."}, {"s": "Les matières grasses", "f": "de la margarine", "p": "margarina", "b": 0, "e": "Tu préfères le beurre ou la margarine ?"}, {"s": "Les matières grasses", "f": "de la mayonnaise", "p": "maionese", "b": 0, "e": "Il mange ses frites avec de la mayonnaise."}, {"s": "Les saveurs", "f": "salé", "p": "salgado", "b": 1, "e": "Les frites sont un aliment salé."}, {"s": "Les saveurs", "f": "sucré", "p": "doce", "b": 1, "e": "La confiture est un aliment sucré."}, {"s": "Les saveurs", "f": "acide", "p": "ácido, azedo", "b": 1, "e": "Le citron est acide."}, {"s": "Les saveurs", "f": "amer", "p": "amargo", "b": 1, "e": "Le café sans sucre est amer."}, {"s": "Les saveurs", "f": "umami", "p": "umami", "b": 1, "e": "Le parmesan a un goût umami."}, {"s": "Les saveurs", "f": "épicé", "p": "apimentado", "b": 0, "e": "Ce plat est très épicé !"}, {"s": "Les saveurs", "f": "doux", "p": "suave", "b": 0, "e": "Ce fromage est doux."}, {"s": "Les repas", "f": "le petit déjeuner", "p": "o café da manhã", "b": 1, "e": "Je prends le petit déjeuner à sept heures."}, {"s": "Les repas", "f": "le déjeuner", "p": "o almoço", "b": 1, "e": "Les enfants prennent le déjeuner à l’école."}, {"s": "Les repas", "f": "le goûter", "p": "o lanche da tarde", "b": 1, "e": "Après l’école, les enfants prennent le goûter."}, {"s": "Les repas", "f": "le dîner", "p": "o jantar", "b": 1, "e": "En France, le dîner est à vingt heures."}, {"s": "Le menu", "f": "une entrée", "p": "uma entrada", "b": 1, "e": "En entrée, je prends une salade composée."}, {"s": "Le menu", "f": "un plat", "p": "um prato principal", "b": 1, "e": "Le plat du jour, c’est du poisson avec du riz."}, {"s": "Le menu", "f": "un dessert", "p": "uma sobremesa", "b": 1, "e": "En dessert, il y a une salade de fruits."}, {"s": "Le menu", "f": "la salade composée", "p": "a salada mista", "b": 1, "e": "Dans la salade composée, il y a du concombre et des tomates."}, {"s": "Le menu", "f": "la ratatouille", "p": "a ratatouille (legumes refogados)", "b": 1, "e": "Dans la ratatouille, il y a des courgettes et des aubergines."}, {"s": "Le menu", "f": "la salade de fruits", "p": "a salada de frutas", "b": 1, "e": "Dans la salade de fruits, il y a des fraises et des bananes."}, {"s": "Les actions", "f": "goûter", "p": "provar", "b": 1, "e": "Les enfants goûtent des aliments salés et sucrés."}, {"s": "Les actions", "f": "découvrir", "p": "descobrir", "b": 1, "e": "Ils découvrent les sept familles d’aliments."}, {"s": "Les actions", "f": "cuisiner", "p": "cozinhar", "b": 1, "e": "Le vendredi, les enfants cuisinent avec un chef."}, {"s": "Les actions", "f": "composer un menu", "p": "montar um cardápio", "b": 1, "e": "Ils apprennent à composer un menu équilibré."}, {"s": "Les actions", "f": "la dégustation", "p": "a degustação", "b": 1, "e": "Vendredi, il y a une dégustation pour les parents."}, {"s": "Les actions", "f": "un plat cuisiné", "p": "um prato preparado", "b": 1, "e": "Les parents goûtent les plats cuisinés par les enfants."}];
+
+const STAR = c => c.b ? '<span style="color:var(--red)">*</span> ' : '';
+const SECTIONS = [];
+DATA.forEach(c => { if (SECTIONS.indexOf(c.s) === -1) SECTIONS.push(c.s); });
+
+const $ = id => document.getElementById(id);
+const chosen = new Set(SECTIONS);
+let dir = 'fr';
+let queue = [], idx = 0, total = 0, missed = [], flipped = false, sessionCards = [];
+
+/* ---------- accueil ---------- */
+const chipsEl = $('chips');
+SECTIONS.forEach(s => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'chip on';
+  b.innerHTML = s + '<span class="n">' + DATA.filter(c => c.s === s).length + '</span>';
+  b.onclick = () => {
+    if (chosen.has(s)) { chosen.delete(s); b.classList.remove('on'); }
+    else { chosen.add(s); b.classList.add('on'); }
+    $('start').disabled = chosen.size === 0;
+  };
+  chipsEl.appendChild(b);
+});
+function setAll(on) {
+  chosen.clear();
+  [...chipsEl.children].forEach((b, i) => {
+    b.classList.toggle('on', on);
+    if (on) chosen.add(SECTIONS[i]);
+  });
+  $('start').disabled = !on;
+}
+$('allBtn').onclick = () => setAll(true);
+$('noneBtn').onclick = () => setAll(false);
+
+[...$('dir').children].forEach(b => {
+  b.onclick = () => {
+    [...$('dir').children].forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    dir = b.dataset.d;
+  };
+});
+
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+$('start').onclick = () => {
+  sessionCards = shuffle(DATA.filter(c => chosen.has(c.s)).slice());
+  begin(sessionCards);
+};
+
+function begin(cards) {
+  queue = cards.slice();
+  total = queue.length;
+  idx = 0; missed = [];
+  $('home').classList.add('hide');
+  $('done').classList.add('hide');
+  $('study').classList.remove('hide');
+  render();
+}
+
+/* ---------- étude ---------- */
+function render() {
+  if (idx >= queue.length) return finish();
+  const c = queue[idx];
+  flipped = false;
+  $('card').classList.remove('flip');
+  $('actsHidden').classList.remove('hide');
+  $('actsShown').classList.add('hide');
+
+  $('secF').textContent = c.s;
+  $('secB').textContent = c.s;
+
+  if (dir === 'fr') {
+    $('front').innerHTML = (c.b ? '<span class="star">*</span>' : '') + esc(c.f);
+    $('trad').textContent = c.p;
+    $('orig').innerHTML = STAR(c) + esc(c.f);
+  } else {
+    $('front').innerHTML = esc(c.p);
+    $('trad').innerHTML = STAR(c) + esc(c.f);
+    $('orig').textContent = c.p;
+  }
+  $('ex').textContent = '« ' + c.e + ' »';
+
+  $('count').textContent = (idx + 1) + ' / ' + total;
+  $('fill').style.width = (idx / total * 100) + '%';
+}
+
+function esc(t) {
+  return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function flip() {
+  if (flipped) return;
+  flipped = true;
+  $('card').classList.add('flip');
+  $('actsHidden').classList.add('hide');
+  $('actsShown').classList.remove('hide');
+}
+
+function answer(ok) {
+  if (!flipped) { flip(); return; }
+  if (!ok) missed.push(queue[idx]);
+  idx++;
+  render();
+}
+
+$('card').onclick = flip;
+$('revealBtn').onclick = flip;
+$('knowBtn').onclick = () => answer(true);
+$('againBtn').onclick = () => answer(false);
+$('quit').onclick = () => {
+  $('study').classList.add('hide');
+  $('home').classList.remove('hide');
+};
+
+document.addEventListener('keydown', e => {
+  if ($('study').classList.contains('hide')) return;
+  if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); flip(); }
+  else if (e.code === 'ArrowLeft') { e.preventDefault(); answer(false); }
+  else if (e.code === 'ArrowRight') { e.preventDefault(); answer(true); }
+});
+
+/* ---------- bilan ---------- */
+function finish() {
+  $('fill').style.width = '100%';
+  $('study').classList.add('hide');
+  $('done').classList.remove('hide');
+
+  const ok = total - missed.length;
+  const pct = total ? Math.round(ok / total * 100) : 0;
+  $('score').textContent = pct + ' %';
+  $('scoresub').textContent = ok + ' carte' + (ok > 1 ? 's' : '') + ' sur ' + total + ' — ' +
+    (pct === 100 ? 'parfait !' : pct >= 80 ? 'très bien !' : pct >= 50 ? 'continuez comme ça.' : 'encore un tour.');
+
+  const box = $('missBox'), list = $('missList');
+  list.innerHTML = '';
+  if (missed.length) {
+    box.classList.remove('hide');
+    missed.forEach(c => {
+      const li = document.createElement('li');
+      li.innerHTML = '<b>' + esc(c.f) + '</b> — ' + esc(c.p);
+      list.appendChild(li);
+    });
+    $('redo').disabled = false;
+    $('redo').textContent = 'Revoir les ' + missed.length + ' erreur' + (missed.length > 1 ? 's' : '');
+  } else {
+    box.classList.add('hide');
+    $('redo').disabled = true;
+    $('redo').textContent = 'Aucune erreur';
+  }
+}
+
+$('redo').onclick = () => { if (missed.length) begin(shuffle(missed.slice())); };
+$('restart').onclick = () => {
+  $('done').classList.add('hide');
+  $('home').classList.remove('hide');
+};
+</script>
+</body>
+</html>
