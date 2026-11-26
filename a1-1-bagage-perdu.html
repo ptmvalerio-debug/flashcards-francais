@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Flashcards · A1.1 · Bagage perdu</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Carlito:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+/* Mesmo padrão dos flashcards da turma (Semaine du goût) : en-tête, filtre par famille, grande carte à retourner, commandes dessous.
+   Bleu = les objets (bagage, vêtements, objets) ; rouge = décrire (taille, couleurs, motifs) et les phrases du comptoir. */
+:root {
+  --bg: #fdfdfb; --fg: #16233a; --muted: #5a6577; --rule: #d7dce4; --card: #ffffff;
+  --blue: #1b4f9c; --red: #c8202f;
+  --display: "Poppins", "Trebuchet MS", system-ui, sans-serif;
+  --body: "Carlito", "Calibri", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #131822; --fg: #e9edf3; --muted: #a3acba; --rule: #333b49; --card: #1c2330; --blue: #8ab4f0; --red: #f38d94; color-scheme: dark } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 17px; line-height: 1.45; padding-inline: 18px; padding-block: 24px 40px; }
+.wrap { max-width: 640px; margin-inline: auto; display: flex; flex-direction: column; gap: 16px; }
+.eyebrow { font-family: var(--display); font-weight: 600; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--red); margin: 0; }
+h1 { font-family: var(--display); font-weight: 700; font-size: clamp(22px, 5vw, 30px); line-height: 1.15; margin: 4px 0 0; color: var(--blue); text-wrap: balance; }
+.sub { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+select, button { font: inherit; color: var(--fg); background: var(--card); border: 1.5px solid var(--rule); border-radius: 8px; padding: 9px 14px; cursor: pointer; }
+select { flex: 1 1 220px; min-width: 0; }
+button:hover, select:hover { border-color: var(--blue); }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+button.main { background: var(--blue); color: var(--bg); border-color: var(--blue); font-family: var(--display); font-weight: 600; flex: 1 1 0; }
+button.nav { flex: 1 1 0; font-family: var(--display); font-weight: 500; }
+#card { all: unset; box-sizing: border-box; width: 100%; min-height: 250px; background: var(--card); border: 1.5px solid var(--rule); border-top: 6px solid var(--blue); border-radius: 12px; padding: 22px 20px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; }
+#card.red { border-top-color: var(--red); }
+#card:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+#fam { font-family: var(--display); font-weight: 600; font-size: 12px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+#word { font-family: var(--display); font-weight: 700; font-size: clamp(24px, 6.5vw, 38px); line-height: 1.15; overflow-wrap: anywhere; }
+#back { font-size: clamp(21px, 5.2vw, 29px); font-style: italic; color: var(--blue); overflow-wrap: anywhere; }
+#card.red #back { color: var(--red); }
+#ex { font-size: 16px; color: var(--muted); }
+#hint { color: var(--muted); font-size: 15px; }
+#count { color: var(--muted); font-variant-numeric: tabular-nums; margin: 0; text-align: center; }
+.note { color: var(--muted); font-size: 15px; margin: 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Flashcards · A1.1 · Unités 1 à 3</p>
+    <h1>Bagage perdu : décrire une valise</h1>
+    <p class="sub">Aliança Francesa Vale do Paraíba · Professeur Paulo de Tarso</p>
+  </header>
+  <div class="row">
+    <select id="fam-select" aria-label="Thème · tema"></select>
+    <button id="dir" type="button">Français → Português</button>
+  </div>
+  <button id="card" type="button" aria-live="polite">
+    <span id="fam"></span>
+    <span id="word"></span>
+    <span id="back" hidden></span>
+    <span id="ex" hidden></span>
+    <span id="hint">Touchez pour voir la réponse · toque para ver a resposta</span>
+  </button>
+  <p id="count"></p>
+  <div class="row">
+    <button class="nav" id="prev" type="button">← Précédent</button>
+    <button class="main" id="next" type="button">Suivant →</button>
+  </div>
+  <div class="row">
+    <button id="shuffle" type="button">Mélanger · embaralhar</button>
+    <button id="ess" type="button" aria-pressed="false">Seulement l’essentiel · só o essencial</button>
+  </div>
+  <p class="note">Clavier : espace pour retourner la carte, flèches pour avancer et reculer.</p>
+</div>
+<script>
+const DATA = [["Le bagage · a bagagem", "blue", [["une valise à roulettes", "uma mala de rodinhas", "C’est une grande valise à roulettes.", 1], ["un sac à dos", "uma mochila", "C’est un sac à dos bleu clair.", 1], ["un sac de voyage", "uma bolsa de viagem", "C’est un sac de voyage en cuir.", 1], ["la poignée", "a alça", "Sur la poignée, il y a un ruban rouge.", 1], ["les roulettes (f.)", "as rodinhas", "La valise a quatre roulettes.", 1], ["la fermeture éclair · les fermetures éclair", "o zíper · os zíperes", "Les fermetures éclair sont orange.", 1], ["une étiquette", "uma etiqueta", "Il y a une étiquette blanche.", 1], ["un ruban", "uma fita", "Sur la poignée, il y a un ruban jaune.", 1], ["un cadenas", "um cadeado", "Il y a un cadenas doré.", 1], ["une sangle", "uma correia", "Il y a une sangle noire.", 1], ["un autocollant", "um adesivo", "Sur la valise, il y a un autocollant : un avion.", 1]]], ["Taille et état · tamanho e estado", "red", [["grand / grande", "grande", "C’est une grande valise.", 1], ["petit / petite", "pequeno / pequena", "C’est une petite valise rouge.", 1], ["moyen / moyenne", "médio / média", "C’est une valise moyenne.", 1], ["neuf / neuve", "novo / nova", "Ma valise est neuve.", 0], ["vieux / vieille", "velho / velha", "C’est une vieille valise.", 0], ["lourd / lourde", "pesado / pesada", "Ma valise est très lourde !", 0], ["léger / légère", "leve", "Mon sac est léger.", 0]]], ["Les couleurs · as cores", "red", [["noir / noire", "preto / preta", "Ma valise est noire.", 1], ["blanc / blanche", "branco / branca", "Il y a des baskets blanches.", 1], ["gris / grise", "cinza", "C’est une valise grise.", 1], ["vert / verte", "verde", "Elle est verte à rayures blanches.", 1], ["bleu / bleue", "azul", "Il y a une serviette bleue.", 1], ["rouge", "vermelho / vermelha", "Il y a une écharpe rouge.", 1], ["jaune", "amarelo / amarela", "Il y a une étiquette jaune.", 1], ["rose", "rosa", "C’est un sac de voyage à fleurs roses.", 1], ["beige", "bege", "Il y a un manteau beige.", 1], ["marron (invariable)", "marrom", "Des sandales marron.", 1], ["orange (invariable)", "laranja", "Il y a un sac de couchage orange.", 1], ["bleu clair · bleu foncé (invariables)", "azul-claro · azul-escuro", "Un sac à dos bleu foncé.", 1], ["doré / dorée", "dourado / dourada", "Il y a un cadenas doré.", 1]]], ["Motifs et matières · estampas e materiais", "red", [["uni / unie", "liso / lisa (sem estampa)", "C’est une valise rouge, unie.", 1], ["à pois", "de bolinhas", "Une valise rouge à pois blancs.", 1], ["à rayures", "listrado / listrada", "Une valise verte à rayures blanches.", 1], ["à fleurs", "florido / florida", "Un sac de voyage à fleurs.", 1], ["en cuir", "de couro", "Un sac de voyage marron, en cuir.", 1], ["en tissu", "de tecido", "Un sac en tissu.", 1]]], ["Les vêtements · as roupas", "blue", [["un pull", "um suéter", "Il y a deux pulls gris.", 1], ["un tee-shirt", "uma camiseta", "Il y a trois tee-shirts blancs.", 1], ["une chemise", "uma camisa", "Il y a une chemise blanche.", 1], ["une cravate", "uma gravata", "Il y a une cravate bleue.", 1], ["une veste", "um paletó, uma jaqueta", "Il y a une veste grise.", 1], ["un manteau", "um casaco", "Il y a un manteau noir.", 1], ["une écharpe", "um cachecol", "Mon écharpe est rouge.", 1], ["un jean", "uma calça jeans", "Il y a un jean.", 1], ["un pantalon", "uma calça", "Il y a un pantalon gris foncé.", 1], ["un short", "um short", "Il y a un short noir.", 1], ["un pyjama", "um pijama", "Il y a un pyjama bleu clair.", 1], ["une robe", "um vestido", "Il y a une robe noire.", 1], ["une robe de chambre", "um roupão", "Il y a une robe de chambre à fleurs.", 1], ["un maillot de foot", "uma camisa de futebol", "Un maillot de foot jaune et vert.", 1], ["un maillot de bain", "um maiô, um biquíni, uma sunga", "Un maillot de bain bleu et blanc.", 1]]], ["Chaussures et accessoires · calçados e acessórios", "blue", [["des chaussures (f.)", "sapatos", "Des chaussures noires.", 1], ["des baskets (f.)", "tênis", "Des baskets blanches.", 1], ["des sandales (f.)", "sandálias", "Des sandales marron.", 1], ["un chapeau", "um chapéu", "Un chapeau avec un ruban bleu.", 1], ["des lunettes de soleil (f.)", "óculos de sol", "Il y a des lunettes de soleil.", 1], ["une boîte à bijoux", "um porta-joias", "Une boîte à bijoux rose.", 1], ["une bague", "um anel", "Il y a deux bagues dorées.", 1]]], ["L’électronique · os eletrônicos", "blue", [["un ordinateur portable", "um notebook", "Il y a un ordinateur portable gris.", 1], ["une tablette", "um tablet", "Il y a une tablette.", 1], ["un appareil photo", "uma câmera", "Un appareil photo noir.", 1], ["un casque", "um fone de ouvido (de cabeça)", "Un casque blanc.", 1], ["un chargeur", "um carregador", "Il y a un chargeur.", 1], ["une lampe de poche", "uma lanterna", "Une lampe de poche jaune.", 1]]], ["Livres et papiers · livros e papéis", "blue", [["un livre", "um livro", "Il y a trois livres.", 1], ["un dictionnaire", "um dicionário", "Un dictionnaire marron.", 1], ["un cahier", "um caderno", "Il y a trois cahiers.", 1], ["un stylo", "uma caneta", "Il y a trois stylos.", 1], ["une carte", "um mapa", "Il y a une carte.", 1], ["une photo", "uma foto", "Il y a une photo.", 1], ["une carte postale", "um cartão-postal", "Il y a des cartes postales.", 1]]], ["Autres objets · outros objetos", "blue", [["un parapluie", "um guarda-chuva", "Un parapluie rouge.", 1], ["une trousse de toilette", "um nécessaire", "Une trousse de toilette rose.", 1], ["une serviette", "uma toalha", "Une serviette bleue.", 1], ["un sac de couchage", "um saco de dormir", "Un sac de couchage orange.", 1], ["une bouteille d’eau", "uma garrafa de água", "Une bouteille d’eau verte.", 1], ["un sandwich", "um sanduíche", "Il y a un sandwich.", 1], ["un paquet de café", "um pacote de café", "Deux paquets de café.", 1], ["un cadeau · des cadeaux", "um presente · presentes", "Il y a trois cadeaux.", 1], ["un ballon de foot", "uma bola de futebol", "Il y a un ballon de foot.", 1], ["un ukulélé", "um ukulele", "Il y a un ukulélé.", 1], ["le drapeau du Brésil", "a bandeira do Brasil", "Il y a le drapeau du Brésil.", 1]]], ["Au comptoir · no balcão", "red", [["Ma valise n’est pas là !", "Minha mala não chegou! (não está aqui)", "Bonjour ! Ma valise n’est pas là !", 1], ["Elle est de quelle couleur ?", "De que cor ela é?", "— Elle est de quelle couleur ? — Elle est noire.", 1], ["Qu’est-ce qu’il y a dans la valise ?", "O que tem na mala?", "— Qu’est-ce qu’il y a dans la valise ? — Il y a un pull.", 1], ["Il y a… · Il n’y a pas de / d’…", "Tem… · Não tem…", "Il n’y a pas d’ordinateur.", 1], ["Sur la valise, il y a…", "Na mala (por fora), tem…", "Sur la valise, il y a un cadenas.", 1], ["C’est comme la valise 1, mais…", "É como a mala 1, mas…", "C’est comme la valise 1, mais il n’y a pas d’étiquette.", 1], ["Ce n’est pas ma valise.", "Não é a minha mala.", "Non, ce n’est pas ma valise !", 1], ["Il manque mon ordinateur !", "Está faltando meu notebook!", "Ma valise est là, mais il manque mon ordinateur !", 1]]]];
+const $ = id => document.getElementById(id);
+const sel = $("fam-select");
+sel.append(new Option("Tous les thèmes · todos os temas", "all"));
+DATA.forEach((f, i) => sel.append(new Option(f[0], i)));
+
+let frFirst = true, essOnly = false, deck = [], pos = 0, flipped = false;
+
+function build(shuffle) {
+  deck = [];
+  DATA.forEach((f, i) => { if (sel.value === "all" || +sel.value === i) f[2].forEach(w => { if (!essOnly || w[3]) deck.push({ fam: f[0], c: f[1], fr: w[0], pt: w[1], ex: w[2] }); }); });
+  if (shuffle) for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+  pos = 0; flipped = false; show();
+}
+function show() {
+  const c = deck[pos];
+  if (!c) { $("fam").textContent = ""; $("word").textContent = "Aucune carte · nenhuma carta"; $("back").hidden = true; $("ex").hidden = true; $("hint").hidden = true; $("count").textContent = ""; return; }
+  $("card").className = c.c === "red" ? "red" : "";
+  $("fam").textContent = c.fam;
+  $("word").textContent = frFirst ? c.fr : c.pt;
+  $("back").textContent = frFirst ? c.pt : c.fr;
+  $("ex").textContent = c.ex;
+  $("back").hidden = !flipped; $("ex").hidden = !flipped; $("hint").hidden = flipped;
+  $("count").textContent = (pos + 1) + " / " + deck.length;
+}
+function move(d) { if (!deck.length) return; pos = (pos + d + deck.length) % deck.length; flipped = false; show(); }
+function flip() { if (!deck.length) return; flipped = !flipped; show(); }
+
+$("card").addEventListener("click", flip);
+$("next").addEventListener("click", () => move(1));
+$("prev").addEventListener("click", () => move(-1));
+$("shuffle").addEventListener("click", () => build(true));
+sel.addEventListener("change", () => build(false));
+$("dir").addEventListener("click", () => { frFirst = !frFirst; $("dir").textContent = frFirst ? "Français → Português" : "Português → Français"; flipped = false; show(); });
+$("ess").addEventListener("click", () => { essOnly = !essOnly; $("ess").setAttribute("aria-pressed", essOnly); $("ess").textContent = essOnly ? "Tous les mots · todas as palavras" : "Seulement l’essentiel · só o essencial"; build(false); });
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "SELECT") return;
+  if (e.key === "ArrowRight") move(1);
+  else if (e.key === "ArrowLeft") move(-1);
+  else if (e.key === " " && e.target.tagName !== "BUTTON") { e.preventDefault(); flip(); }
+});
+build(false);
+</script>
+</body>
+</html>
